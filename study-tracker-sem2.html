@@ -1,0 +1,1062 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Semester 2 – Study Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0b0c10;
+    --surface: #13141a;
+    --surface2: #1c1e27;
+    --border: #2a2d3a;
+    --accent-math: #f5c542;
+    --accent-cna: #4fc3f7;
+    --accent-ds: #81c784;
+    --accent-ed: #f48fb1;
+    --text: #e8eaf0;
+    --muted: #6b7280;
+    --success: #4ade80;
+    --today: #ff6b35;
+    --accent-rev: #ce93d8;
+    --hot: #ff6b6b;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(245,197,66,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(245,197,66,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .wrap { position: relative; z-index: 1; max-width: 1400px; margin: 0 auto; padding: 0 24px 60px; }
+
+  /* HEADER */
+  header {
+    padding: 48px 0 32px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 40px;
+  }
+
+  .header-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+
+  h1 {
+    font-size: clamp(28px, 5vw, 52px);
+    font-weight: 800;
+    letter-spacing: -1px;
+    line-height: 1;
+  }
+
+  h1 span { color: var(--accent-math); }
+
+  .subtitle {
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    color: var(--muted);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-top: 8px;
+  }
+
+  .countdown-box {
+    background: var(--surface);
+    border: 1px solid var(--today);
+    border-radius: 12px;
+    padding: 16px 24px;
+    text-align: center;
+    min-width: 160px;
+  }
+
+  .countdown-box .days {
+    font-size: 42px;
+    font-weight: 800;
+    color: var(--today);
+    line-height: 1;
+  }
+
+  .countdown-box .label {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-top: 4px;
+  }
+
+  /* IMPORTANT TOPICS LEGEND */
+  .legend {
+    margin: 24px 0 32px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    padding: 12px 18px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  .legend-item {
+    display: flex; align-items: center; gap: 6px;
+  }
+
+  .hot-star {
+    color: var(--hot);
+    font-size: 13px;
+  }
+
+  /* OVERVIEW CARDS */
+  .overview {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+    margin-bottom: 40px;
+  }
+
+  .subj-card {
+    background: var(--surface);
+    border-radius: 12px;
+    padding: 20px;
+    border: 1px solid var(--border);
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.2s, border-color 0.2s;
+  }
+
+  .subj-card:hover { transform: translateY(-2px); }
+
+  .subj-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: var(--accent);
+  }
+
+  .subj-card .name {
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--accent);
+    font-family: 'Space Mono', monospace;
+    margin-bottom: 8px;
+  }
+
+  .subj-card .pct {
+    font-size: 36px;
+    font-weight: 800;
+    line-height: 1;
+  }
+
+  .subj-card .pct-label {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+
+  .progress-bar-wrap {
+    height: 6px;
+    background: var(--border);
+    border-radius: 3px;
+    margin-top: 14px;
+    overflow: hidden;
+  }
+
+  .progress-bar-fill {
+    height: 100%;
+    border-radius: 3px;
+    background: var(--accent);
+    transition: width 0.6s cubic-bezier(0.4,0,0.2,1);
+  }
+
+  /* TABS */
+  .tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+  }
+
+  .tab {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 8px 18px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 1px;
+    transition: all 0.2s;
+  }
+
+  .tab:hover { border-color: var(--text); color: var(--text); }
+  .tab.active { background: var(--text); color: var(--bg); border-color: var(--text); font-weight: 700; }
+
+  .schedule-section { display: none; }
+  .schedule-section.active { display: block; }
+
+  .section-header {
+    font-size: 13px;
+    font-family: 'Space Mono', monospace;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 16px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  /* DAILY CARDS */
+  .days-grid { display: flex; flex-direction: column; gap: 12px; }
+
+  .day-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    transition: border-color 0.2s;
+    animation: fadeIn 0.4s ease both;
+  }
+
+  .day-card.today-card { border-color: var(--today); }
+  .day-card.completed-card { opacity: 0.65; }
+
+  .day-header {
+    display: flex;
+    align-items: center;
+    padding: 14px 20px;
+    background: var(--surface2);
+    gap: 16px;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .day-date { font-size: 13px; font-family: 'Space Mono', monospace; color: var(--muted); min-width: 80px; }
+  .day-label { font-weight: 700; font-size: 15px; flex: 1; }
+
+  .today-badge {
+    background: var(--today);
+    color: #fff;
+    font-size: 10px;
+    font-family: 'Space Mono', monospace;
+    letter-spacing: 1px;
+    padding: 3px 8px;
+    border-radius: 4px;
+    text-transform: uppercase;
+  }
+
+  .day-progress {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  .day-progress.done { color: var(--success); }
+
+  .day-chevron { color: var(--muted); font-size: 16px; transition: transform 0.3s; }
+  .day-card.open .day-chevron { transform: rotate(90deg); }
+
+  .day-body {
+    display: none;
+    padding: 16px 20px 20px;
+    border-top: 1px solid var(--border);
+  }
+
+  .day-card.open .day-body { display: block; }
+
+  /* SUBJECT ROWS */
+  .subjects-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px;
+  }
+
+  .subj-item {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    transition: border-color 0.2s;
+  }
+
+  .subj-item.checked {
+    border-color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 8%, var(--bg));
+  }
+
+  .subj-item-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .subj-tag {
+    font-size: 9px;
+    font-family: 'Space Mono', monospace;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 15%, transparent);
+    padding: 3px 7px;
+    border-radius: 4px;
+  }
+
+  .subj-time {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+  }
+
+  .subj-topic {
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  /* IMPORTANT HIGHLIGHT */
+  .subj-topic.hot {
+    color: var(--hot);
+    position: relative;
+  }
+
+  .subj-topic.hot::before {
+    content: "⭐ ";
+    font-size: 11px;
+  }
+
+  /* CHECKBOX */
+  .check-btn {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    border: 2px solid var(--border);
+    background: transparent;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px;
+    transition: all 0.2s;
+    flex-shrink: 0;
+    color: transparent;
+  }
+
+  .check-btn:hover { border-color: var(--accent); }
+  .subj-item.checked .check-btn { background: var(--accent); border-color: var(--accent); color: var(--bg); }
+
+  /* REVISION */
+  .rev-row {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px dashed var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .rev-item {
+    display: flex; align-items: center; gap: 10px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 14px;
+    transition: border-color 0.2s;
+  }
+
+  .rev-item.checked { border-color: var(--accent-rev); background: color-mix(in srgb, var(--accent-rev) 8%, var(--bg)); }
+
+  .rev-item .check-btn { --accent: var(--accent-rev); }
+
+  .rev-label { font-size: 12px; font-family: 'Space Mono', monospace; }
+
+  /* TIMETABLE */
+  .timetable { display: grid; gap: 12px; }
+
+  .section-block {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 20px;
+    display: flex;
+    align-items: flex-start;
+    gap: 20px;
+  }
+
+  .section-block .time-col {
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    color: var(--muted);
+    min-width: 130px;
+  }
+
+  .section-block .info-col { flex: 1; }
+
+  .section-block .sec-title {
+    font-weight: 700;
+    font-size: 15px;
+    margin-bottom: 4px;
+  }
+
+  .section-block .sec-desc {
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .section-block .sec-methods {
+    margin-top: 10px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .method-pill {
+    font-size: 11px;
+    font-family: 'Space Mono', monospace;
+    padding: 3px 10px;
+    border-radius: 20px;
+    border: 1px solid var(--accent);
+    color: var(--accent);
+  }
+
+  /* STREAK */
+  .streak-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 32px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 20px;
+    flex-wrap: wrap;
+  }
+
+  .streak-bar .label {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-right: 4px;
+  }
+
+  .streak-dot {
+    width: 16px; height: 16px;
+    border-radius: 3px;
+    background: var(--border);
+    transition: background 0.3s;
+  }
+
+  .streak-dot.done { background: var(--success); }
+  .streak-dot.today-dot { background: var(--today); }
+  .streak-dot.future { background: var(--border); opacity: 0.4; }
+
+  /* BRAND */
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+    user-select: none;
+  }
+
+  .brand-logo {
+    width: 38px; height: 38px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+    border: 1px solid rgba(245,197,66,0.4);
+    display: flex; align-items: center; justify-content: center;
+    position: relative;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+
+  .brand-logo::before {
+    content: '';
+    position: absolute;
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    background: transparent;
+    border: 2.5px solid var(--accent-math);
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    box-shadow: 0 0 8px rgba(245,197,66,0.5);
+  }
+
+  .brand-logo::after {
+    content: '';
+    position: absolute;
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background: var(--accent-math);
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    box-shadow: 0 0 12px rgba(245,197,66,0.8);
+    animation: moonGlow 2.5s ease-in-out infinite;
+  }
+
+  @keyframes moonGlow {
+    0%, 100% { box-shadow: 0 0 12px rgba(245,197,66,0.8); }
+    50% { box-shadow: 0 0 22px rgba(245,197,66,1), 0 0 40px rgba(245,197,66,0.3); }
+  }
+
+  .brand-text { display: flex; flex-direction: column; line-height: 1; }
+  .brand-name { font-size: 16px; font-weight: 800; letter-spacing: -0.5px; color: var(--text); }
+  .brand-name .moon { color: var(--accent-math); }
+  .brand-sub { font-family: 'Space Mono', monospace; font-size: 9px; color: var(--muted); letter-spacing: 2px; text-transform: uppercase; margin-top: 3px; }
+
+  .site-footer {
+    margin-top: 60px;
+    padding: 24px 0;
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .footer-copy { font-family: 'Space Mono', monospace; font-size: 10px; color: var(--muted); letter-spacing: 1px; }
+  .footer-tagline { font-family: 'Space Mono', monospace; font-size: 10px; color: var(--muted); letter-spacing: 1px; font-style: italic; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @media (max-width: 640px) {
+    .subjects-grid { grid-template-columns: 1fr; }
+    .overview { grid-template-columns: 1fr 1fr; }
+    .section-block { flex-direction: column; gap: 8px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HEADER -->
+  <header>
+    <div class="header-top">
+      <div>
+        <div class="brand" style="margin-bottom:18px;">
+          <div class="brand-logo"></div>
+          <div class="brand-text">
+            <span class="brand-name"><span class="moon">MooN</span> Varun C</span>
+            <span class="brand-sub">Study Edition</span>
+          </div>
+        </div>
+        <h1>Semester <span>2</span><br>Study Tracker</h1>
+        <p class="subtitle">May 24 → June 9, 2026 &nbsp;·&nbsp; Exams from June 10</p>
+      </div>
+      <div class="countdown-box">
+        <div class="days" id="countdown-days">—</div>
+        <div class="label">Days to Exam</div>
+      </div>
+    </div>
+  </header>
+
+  <!-- LEGEND -->
+  <div class="legend">
+    <span>LEGEND:</span>
+    <div class="legend-item"><span class="hot-star">⭐</span><span>Important / High-priority MCQ topic (from Padeepz)</span></div>
+    <div class="legend-item" style="color:#6b7280">·</div>
+    <div class="legend-item"><span style="color:var(--success)">✓</span><span>Completed session</span></div>
+  </div>
+
+  <!-- STREAK BAR -->
+  <div class="streak-bar">
+    <span class="label">Progress</span>
+    <div id="streak-dots"></div>
+    <span style="font-family:'Space Mono',monospace;font-size:12px;color:var(--muted);margin-left:8px;" id="streak-text"></span>
+  </div>
+
+  <!-- SUBJECT OVERVIEW -->
+  <div class="overview">
+    <div class="subj-card" style="--accent:var(--accent-math)">
+      <div class="name">Linear Algebra</div>
+      <div class="pct" id="math-pct">0%</div>
+      <div class="pct-label" id="math-done">0 / 17 sessions</div>
+      <div class="progress-bar-wrap"><div class="progress-bar-fill" id="math-bar" style="width:0%"></div></div>
+    </div>
+    <div class="subj-card" style="--accent:var(--accent-cna)">
+      <div class="name">CNA (EC25C02)</div>
+      <div class="pct" id="cna-pct">0%</div>
+      <div class="pct-label" id="cna-done">0 / 17 sessions</div>
+      <div class="progress-bar-wrap"><div class="progress-bar-fill" id="cna-bar" style="width:0%"></div></div>
+    </div>
+    <div class="subj-card" style="--accent:var(--accent-ds)">
+      <div class="name">DS using C++ (CS25C05)</div>
+      <div class="pct" id="ds-pct">0%</div>
+      <div class="pct-label" id="ds-done">0 / 17 sessions</div>
+      <div class="progress-bar-wrap"><div class="progress-bar-fill" id="ds-bar" style="width:0%"></div></div>
+    </div>
+    <div class="subj-card" style="--accent:var(--accent-ed)">
+      <div class="name">Electron Devices (EC25C01)</div>
+      <div class="pct" id="ed-pct">0%</div>
+      <div class="pct-label" id="ed-done">0 / 17 sessions</div>
+      <div class="progress-bar-wrap"><div class="progress-bar-fill" id="ed-bar" style="width:0%"></div></div>
+    </div>
+  </div>
+
+  <!-- TABS -->
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('schedule', this)">📅 Schedule</button>
+    <button class="tab" onclick="switchTab('timetable', this)">⏰ Daily Timetable</button>
+  </div>
+
+  <!-- SCHEDULE VIEW -->
+  <div class="schedule-section active" id="tab-schedule">
+    <div class="section-header">Daily Study Tasks — Click a day to expand · ⭐ = Important MCQ Topic</div>
+    <div class="days-grid" id="days-grid"></div>
+  </div>
+
+  <!-- TIMETABLE VIEW -->
+  <div class="schedule-section" id="tab-timetable">
+    <div class="section-header">Daily Section Schedule</div>
+    <div class="timetable">
+      <div class="section-block" style="border-left: 3px solid var(--accent-math);">
+        <div class="time-col">6:00 AM – 8:00 AM</div>
+        <div class="info-col">
+          <div class="sec-title" style="color:var(--accent-math)">Section 1 – Linear Algebra (MA25C02)</div>
+          <div class="sec-desc">Vector spaces, eigenvalues, matrix decomposition</div>
+          <div class="sec-methods">
+            <span class="method-pill" style="--accent:var(--accent-math)">Learn concept</span>
+            <span class="method-pill" style="--accent:var(--accent-math)">Solve 5–10 problems</span>
+            <span class="method-pill" style="--accent:var(--accent-math)">Write formulas</span>
+          </div>
+        </div>
+      </div>
+      <div class="section-block" style="border-left: 3px solid var(--accent-cna);">
+        <div class="time-col">9:00 AM – 11:30 AM</div>
+        <div class="info-col">
+          <div class="sec-title" style="color:var(--accent-cna)">Section 2 – Circuits & Network Analysis (EC25C02)</div>
+          <div class="sec-desc">Circuit laws, transient analysis, resonance, two-port networks</div>
+          <div class="sec-methods">
+            <span class="method-pill" style="--accent:var(--accent-cna)">Focus on numericals</span>
+            <span class="method-pill" style="--accent:var(--accent-cna)">Circuit diagrams</span>
+            <span class="method-pill" style="--accent:var(--accent-cna)">Revise formulas daily</span>
+          </div>
+        </div>
+      </div>
+      <div class="section-block" style="border-left: 3px solid var(--accent-ds);">
+        <div class="time-col">1:00 PM – 2:30 PM</div>
+        <div class="info-col">
+          <div class="sec-title" style="color:var(--accent-ds)">Section 3 – Data Structures using C++ (CS25C05)</div>
+          <div class="sec-desc">OOP, stacks, queues, trees, graphs, sorting</div>
+          <div class="sec-methods">
+            <span class="method-pill" style="--accent:var(--accent-ds)">Write code manually</span>
+            <span class="method-pill" style="--accent:var(--accent-ds)">Trace algorithms</span>
+            <span class="method-pill" style="--accent:var(--accent-ds)">Draw data structures</span>
+          </div>
+        </div>
+      </div>
+      <div class="section-block" style="border-left: 3px solid var(--accent-ed);">
+        <div class="time-col">3:00 PM – 5:00 PM</div>
+        <div class="info-col">
+          <div class="sec-title" style="color:var(--accent-ed)">Section 4 – Electron Devices (EC25C01)</div>
+          <div class="sec-desc">Semiconductors, diodes, BJT, FET, thyristors, optoelectronics</div>
+          <div class="sec-methods">
+            <span class="method-pill" style="--accent:var(--accent-ed)">Study diagrams</span>
+            <span class="method-pill" style="--accent:var(--accent-ed)">Device principles</span>
+            <span class="method-pill" style="--accent:var(--accent-ed)">Characteristics curves</span>
+          </div>
+        </div>
+      </div>
+      <div class="section-block" style="border-left: 3px solid var(--accent-rev);">
+        <div class="time-col">6:00 PM – 7:30 PM</div>
+        <div class="info-col">
+          <div class="sec-title" style="color:var(--accent-rev)">Evening Revision</div>
+          <div class="sec-desc">Maths / CNA Revision — Re-read notes, formula flashback</div>
+          <div class="sec-methods">
+            <span class="method-pill" style="--accent:var(--accent-rev)">Re-read notes</span>
+            <span class="method-pill" style="--accent:var(--accent-rev)">Formula flashback</span>
+          </div>
+        </div>
+      </div>
+      <div class="section-block" style="border-left: 3px solid #90a4ae;">
+        <div class="time-col">8:30 PM – 10:00 PM</div>
+        <div class="info-col">
+          <div class="sec-title" style="color:#90a4ae">Night Revision</div>
+          <div class="sec-desc">MCQ practice + Formula recap (Padeepz App)</div>
+          <div class="sec-methods">
+            <span class="method-pill" style="--accent:#90a4ae">MCQ practice</span>
+            <span class="method-pill" style="--accent:#90a4ae">Formula recap</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="site-footer">
+    <div class="brand">
+      <div class="brand-logo"></div>
+      <div class="brand-text">
+        <span class="brand-name"><span class="moon">MooN</span> Varun C</span>
+        <span class="brand-sub">Sem 2 · 2026</span>
+      </div>
+    </div>
+    <span class="footer-tagline">"Consistency beats intensity."</span>
+    <span class="footer-copy">© 2026 MooN Varun C — All rights reserved</span>
+  </footer>
+
+</div>
+
+<script>
+// ─────────────────────────────────────────────
+// SCHEDULE DATA
+// ⭐ = Important MCQ topics from Padeepz images
+// ED: Unit1=Semiconductor|Unit2=Diodes|Unit3=BJT|Unit4=MOSFET/FET|Unit5=SCR/TRIAC/LED/UJT
+// CNA: Unit1=KVL/Thevenin|Unit2=RL/RC/RLC|Unit3=Resonance/Transformer|Unit4=Two-port
+// DS: Unit1=OOP/Overloading|Unit2=Inheritance|Unit3=Stacks/Queues|Unit4=Trees/Graphs|Unit5=Sorting
+// ─────────────────────────────────────────────
+const schedule = [
+  {
+    date:"May 24",day:"Sun",
+    math:{text:"U1 – Vector Spaces, Subspaces, Linear Combinations, Span",hot:false},
+    cna: {text:"U1 – Basic components, Ohm's Law, KCL, KVL",hot:true},
+    ds:  {text:"U1 – C++ Overview, Structures, Class Scope, Reference Variables",hot:false},
+    ed:  {text:"U1 – Semiconductor Types, Conductivity, Energy Band Diagram",hot:true}
+  },
+  {
+    date:"May 25",day:"Mon",
+    math:{text:"U1 – Generating Sets, Linear Dependence & Independence",hot:false},
+    cna: {text:"U1 – Mesh & Nodal Analysis for AC/DC Circuits",hot:true},
+    ds:  {text:"U1 – Constructors, Destructors, Member Functions, Friend Function",hot:true},
+    ed:  {text:"U1 – Carrier Concentration, Mass Action Law, Intrinsic Semiconductors",hot:true}
+  },
+  {
+    date:"May 26",day:"Tue",
+    math:{text:"U1 – Basis, Dimension, Dimension of Subspaces",hot:false},
+    cna: {text:"U1 – Source Transformation, Star-Delta Transformation",hot:true},
+    ds:  {text:"U1 – Dynamic Memory Allocation, Static Class Members, Proxy Classes",hot:true},
+    ed:  {text:"U1 – Variation with Temperature, Carrier Drift & Diffusion, Current Density Equation",hot:true}
+  },
+  {
+    date:"May 27",day:"Wed",
+    math:{text:"U2 – Null Space, Range, Dimension Theorem",hot:false},
+    cna: {text:"U1 – Thevenin's & Norton's Theorems",hot:true},
+    ds:  {text:"U1 – Container Classes, Function & Operator Overloading",hot:true},
+    ed:  {text:"U1 – Excess Carrier Generation & Recombination, Carrier Lifetime, Continuity Equation",hot:true}
+  },
+  {
+    date:"May 28",day:"Thu",
+    math:{text:"U2 – Matrix Representation of Linear Transformation",hot:false},
+    cna: {text:"U1 – Superposition Theorem, Maximum Power Transfer, Reciprocity Theorem",hot:true},
+    ds:  {text:"U2 – Base & Derived Classes, Protected Members, Casting, Overriding",hot:true},
+    ed:  {text:"U2 – Energy Band of PN Junction, Forward & Reverse Bias Characteristics",hot:true}
+  },
+  {
+    date:"May 29",day:"Fri",
+    math:{text:"U2 – Eigenvalues & Eigenvectors",hot:true},
+    cna: {text:"U2 – Sinusoids, Phasor Relationships for R, L, C & Phasor Diagram",hot:true},
+    ds:  {text:"U2 – Public/Protected/Private Inheritance, Constructors/Destructors in Derived Classes",hot:true},
+    ed:  {text:"U2 – Diode Resistance, Transition & Diffusion Capacitance, Temperature Effect",hot:true}
+  },
+  {
+    date:"May 30",day:"Sat",
+    math:{text:"U2 – Diagonalizability",hot:true},
+    cna: {text:"U2 – Natural Frequency & Damping Ratio, Natural & Forced Response, Steady-State & Transient of RL, RC Circuits (Laplace)",hot:true},
+    ds:  {text:"U2 – Virtual Functions, This Pointer, Abstract Base Classes, Virtual Destructors, Dynamic Binding, Composition vs Inheritance, Implicit Derived→Base Conversion",hot:true},
+    ed:  {text:"U2 – Zener Diode (Breakdown Mechanisms & Voltage Regulation), Varactor Diode",hot:true}
+  },
+  {
+    date:"May 31",day:"Sun",
+    math:{text:"U3 – Inner Product, Norms, Cauchy-Schwarz Inequality",hot:false},
+    cna: {text:"U2 – Transient & Steady-State of RLC Circuits using Laplace Transform",hot:true},
+    ds:  {text:"U3 – Asymptotic Notations (Big-O, Omega, Theta), Best/Worst/Avg Case Analysis",hot:false},
+    ed:  {text:"U2 – Tunnel Diode, Photodiode – Construction, Operation & Applications; PN Junction Diode Applications",hot:true}
+  },
+  {
+    date:"Jun 1",day:"Mon",
+    math:{text:"U3 – Gram-Schmidt Orthogonalization (up to R³)",hot:true},
+    cna: {text:"U3 – Series Resonance, Quality Factor, Bandwidth, Selectivity",hot:true},
+    ds:  {text:"U3 – Arrays & Representations, Stacks & Queues",hot:true},
+    ed:  {text:"U3 – BJT Construction & Working, CB, CE, CC Configurations",hot:true}
+  },
+  {
+    date:"Jun 2",day:"Tue",
+    math:{text:"U4 – Orthogonal Transformation of Symmetric Matrix, Positive Definite Matrices",hot:false},
+    cna: {text:"U3 – Parallel Resonance, Effect of Q on Bandwidth & Selectivity",hot:true},
+    ds:  {text:"U3 – Linked Lists, Linked List-based Stacks & Queues, Expression Evaluation",hot:true},
+    ed:  {text:"U3 – Regions of Operation, Current Gain, I/O Characteristics, Early Effect",hot:false}
+  },
+  {
+    date:"Jun 3",day:"Wed",
+    math:{text:"U4 – QR Decomposition",hot:false},
+    cna: {text:"U3 – Self-Inductance, Mutual Inductance, Dot Convention, Ideal Transformer",hot:true},
+    ds:  {text:"U3 – Linked List Polynomial Addition, Arrays & Representations",hot:true},
+    ed:  {text:"U3 – Multi-Emitter Transistor – Construction & Applications",hot:true}
+  },
+  {
+    date:"Jun 4",day:"Thu",
+    math:{text:"U4 – Singular Value Decomposition (SVD)",hot:true},
+    cna: {text:"U4 – Two-Port Networks – Z, Y, Hybrid & Transmission Parameters",hot:true},
+    ds:  {text:"U4 – Trees, Binary Trees, Traversals, Threaded Binary Trees",hot:true},
+    ed:  {text:"U4 – JFET – Construction, Working, Characteristics & Parameters",hot:true}
+  },
+  {
+    date:"Jun 5",day:"Fri",
+    math:{text:"U4 – Least Squares Solutions",hot:false},
+    cna: {text:"U4 – Parameter Conversions, Interconnection of Two-Port Networks",hot:true},
+    ds:  {text:"U4 – Binary Tree of Trees, Set Representation, Union-Find Operations",hot:true},
+    ed:  {text:"U4 – MOSFET, MOS Capacitor, Depletion & Enhancement, nMOS & pMOS, Threshold Voltage",hot:true}
+  },
+  {
+    date:"Jun 6",day:"Sat",
+    math:{text:"Full Maths Revision – All Units + Important Problems",hot:false},
+    cna: {text:"U4 – Symmetry & Reciprocity + Full CNA Formula Revision",hot:true},
+    ds:  {text:"U4 – Graph & Representations, Graph Traversals, Connected Components, STL",hot:true},
+    ed:  {text:"U4 – Transfer & Output Characteristics, CMOS – Introduction & Basic Operation",hot:true}
+  },
+  {
+    date:"Jun 7",day:"Sun",
+    math:{text:"Eigenvalues, SVD & Gram-Schmidt – Problem Practice",hot:true},
+    cna: {text:"Full CNA Revision – All Units MCQ Padeepz",hot:true},
+    ds:  {text:"U5 – Insertion Sort, Merge Sort, Quicksort, Heapsort",hot:true},
+    ed:  {text:"U5 – Shockley Diode, SCR, TRIAC & DIAC – Operation & Applications",hot:true}
+  },
+  {
+    date:"Jun 8",day:"Mon",
+    math:{text:"Important Problems + Full Formula Sheet Revision",hot:true},
+    cna: {text:"CNA – High Priority MCQ Topics Revision",hot:true},
+    ds:  {text:"U5 – Linear Search, Binary Search + Full DS Revision",hot:true},
+    ed:  {text:"U5 – UJT (Relaxation Oscillator), LED, LCD, Phototransistor, Opto-coupler, Power MOSFETs, Thyristor Protection Techniques",hot:true}
+  },
+  {
+    date:"Jun 9",day:"Tue",
+    math:{text:"Full Revision – All 4 Units + MCQ Padeepz",hot:true},
+    cna: {text:"Full Revision – All 4 Units + MCQ Padeepz",hot:true},
+    ds:  {text:"Full Revision – OOP + Data Structures + Sorting MCQs Padeepz",hot:true},
+    ed:  {text:"Full Revision – All 5 Units + MCQ Padeepz",hot:true}
+  },
+];
+
+const subjConfig = [
+  { key: "math", label: "Linear Algebra",      tag: "MATHS",  color: "var(--accent-math)", time: "6–8 AM" },
+  { key: "cna",  label: "CNA",                 tag: "CNA",    color: "var(--accent-cna)",  time: "9–11:30 AM" },
+  { key: "ds",   label: "Data Structures C++", tag: "DS C++", color: "var(--accent-ds)",   time: "1–2:30 PM" },
+  { key: "ed",   label: "Electron Devices",    tag: "ED",     color: "var(--accent-ed)",   time: "3–5 PM" },
+];
+
+const STORAGE_KEY = "studyTracker_sem2_v2";
+const examDate = new Date("2026-06-10");
+
+function loadState() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {}; } catch { return {}; }
+}
+
+function saveState(s) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(s));
+}
+
+let state = loadState();
+
+function today() {
+  const t = new Date();
+  return `${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,"0")}-${String(t.getDate()).padStart(2,"0")}`;
+}
+
+function toISO(dateStr) {
+  const months = { Jan:"01",Feb:"02",Mar:"03",Apr:"04",May:"05",Jun:"06" };
+  const [m, d] = dateStr.split(" ");
+  return `2026-${months[m]}-${String(d).padStart(2,"0")}`;
+}
+
+function isChecked(dateISO, subjectKey) {
+  return !!state[`${dateISO}_${subjectKey}`];
+}
+
+function toggleCheck(dateISO, subjectKey, el) {
+  const k = `${dateISO}_${subjectKey}`;
+  state[k] = !state[k];
+  saveState(state);
+  el.closest(".subj-item, .rev-item").classList.toggle("checked", state[k]);
+  el.textContent = state[k] ? "✓" : "";
+  updateAll();
+}
+
+function updateCountdown() {
+  const now = new Date();
+  const diff = Math.ceil((examDate - now) / (1000 * 60 * 60 * 24));
+  document.getElementById("countdown-days").textContent = diff > 0 ? diff : 0;
+}
+
+function updateStats() {
+  const total = schedule.length;
+  subjConfig.forEach(s => {
+    let done = 0;
+    schedule.forEach(d => { if (isChecked(toISO(d.date), s.key)) done++; });
+    const pct = Math.round((done / total) * 100);
+    document.getElementById(`${s.key}-pct`).textContent = pct + "%";
+    document.getElementById(`${s.key}-done`).textContent = `${done} / ${total} sessions`;
+    document.getElementById(`${s.key}-bar`).style.width = pct + "%";
+  });
+}
+
+function updateStreak() {
+  const container = document.getElementById("streak-dots");
+  container.innerHTML = "";
+  const todayISO = today();
+  let completedDays = 0;
+
+  schedule.forEach(d => {
+    const iso = toISO(d.date);
+    const sessCount = subjConfig.length + 2;
+    const doneCount = subjConfig.filter(s => isChecked(iso, s.key)).length
+                    + (isChecked(iso, "ev_rev") ? 1 : 0)
+                    + (isChecked(iso, "night_rev") ? 1 : 0);
+    const allDone = doneCount === sessCount;
+    if (allDone) completedDays++;
+
+    const dot = document.createElement("div");
+    dot.className = "streak-dot";
+    if (allDone) dot.className += " done";
+    else if (iso === todayISO) dot.className += " today-dot";
+    else if (iso > todayISO) dot.className += " future";
+    dot.title = d.date;
+    container.appendChild(dot);
+  });
+
+  document.getElementById("streak-text").textContent = `${completedDays} / ${schedule.length} days complete`;
+}
+
+function updateDayProgressBadges() {
+  schedule.forEach(d => {
+    const iso = toISO(d.date);
+    const el = document.getElementById(`dp_${iso}`);
+    if (!el) return;
+    const sessCount = subjConfig.length + 2;
+    const doneCount = subjConfig.filter(s => isChecked(iso, s.key)).length
+                    + (isChecked(iso, "ev_rev") ? 1 : 0)
+                    + (isChecked(iso, "night_rev") ? 1 : 0);
+    el.textContent = `${doneCount}/${sessCount}`;
+    el.className = "day-progress" + (doneCount === sessCount ? " done" : "");
+  });
+}
+
+function renderSchedule() {
+  const grid = document.getElementById("days-grid");
+  grid.innerHTML = "";
+  const todayISO = today();
+
+  schedule.forEach(d => {
+    const iso = toISO(d.date);
+    const isToday = iso === todayISO;
+    const isPast = iso < todayISO;
+    const sessCount = subjConfig.length + 2;
+    const doneCount = subjConfig.filter(s => isChecked(iso, s.key)).length
+                    + (isChecked(iso, "ev_rev") ? 1 : 0)
+                    + (isChecked(iso, "night_rev") ? 1 : 0);
+
+    const card = document.createElement("div");
+    card.className = "day-card"
+      + (isToday ? " today-card" : "")
+      + (isPast && doneCount === sessCount ? " completed-card" : "");
+    if (isToday) card.classList.add("open");
+
+    card.innerHTML = `
+      <div class="day-header" onclick="toggleDay(this)">
+        <span class="day-date">${d.date}</span>
+        <span class="day-label">${d.day}</span>
+        ${isToday ? '<span class="today-badge">Today</span>' : ""}
+        <span class="day-progress ${doneCount === sessCount ? "done" : ""}" id="dp_${iso}">${doneCount}/${sessCount}</span>
+        <span class="day-chevron">›</span>
+      </div>
+      <div class="day-body">
+        <div class="subjects-grid" id="sg_${iso}"></div>
+        <div class="rev-row" id="rr_${iso}"></div>
+      </div>
+    `;
+
+    grid.appendChild(card);
+
+    const sg = card.querySelector(`#sg_${iso}`);
+    subjConfig.forEach(s => {
+      const checked = isChecked(iso, s.key);
+      const topicData = d[s.key];
+      const isHot = topicData.hot;
+      const item = document.createElement("div");
+      item.className = "subj-item" + (checked ? " checked" : "");
+      item.style.setProperty("--accent", s.color);
+      item.innerHTML = `
+        <div class="subj-item-top">
+          <span class="subj-tag">${s.tag}</span>
+          <span class="subj-time">${s.time}</span>
+          <button class="check-btn" onclick="toggleCheck('${iso}','${s.key}',this)">${checked ? "✓" : ""}</button>
+        </div>
+        <div class="subj-topic ${isHot ? "hot" : ""}">${topicData.text}</div>
+      `;
+      sg.appendChild(item);
+    });
+
+    const rr = card.querySelector(`#rr_${iso}`);
+    [
+      { key: "ev_rev",    label: "Evening Revision — Maths/CNA (6–7:30 PM)",   color: "var(--accent-rev)" },
+      { key: "night_rev", label: "Night Revision — MCQ + Formulas (8:30–10 PM)", color: "#90a4ae" },
+    ].forEach(r => {
+      const checked = isChecked(iso, r.key);
+      const item = document.createElement("div");
+      item.className = "rev-item" + (checked ? " checked" : "");
+      item.style.setProperty("--accent", r.color);
+      item.innerHTML = `
+        <button class="check-btn" onclick="toggleCheck('${iso}','${r.key}',this)">${checked ? "✓" : ""}</button>
+        <span class="rev-label">${r.label}</span>
+      `;
+      rr.appendChild(item);
+    });
+  });
+}
+
+function toggleDay(headerEl) {
+  headerEl.closest(".day-card").classList.toggle("open");
+}
+
+function switchTab(tabId, btn) {
+  document.querySelectorAll(".schedule-section").forEach(s => s.classList.remove("active"));
+  document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+  document.getElementById("tab-" + tabId).classList.add("active");
+  btn.classList.add("active");
+}
+
+function updateAll() {
+  updateStats();
+  updateStreak();
+  updateDayProgressBadges();
+}
+
+// INIT
+updateCountdown();
+renderSchedule();
+updateAll();
+setInterval(updateCountdown, 60000);
+</script>
+</body>
+</html>
